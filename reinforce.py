@@ -23,7 +23,10 @@ def compute_returns(rewards, gamma):
     return returns
 
 
-def train(seed, episodes=1000, gamma=0.99, lr=1e-2):
+def train(seed, episodes=1000, gamma=0.99, lr=1e-2, variant="plain"):
+    if variant != "plain":
+        raise ValueError(f"Unknown variant: {variant}")
+
     np.random.seed(seed)
     torch.manual_seed(seed)
 
