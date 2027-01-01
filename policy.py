@@ -21,3 +21,16 @@ class PolicyNet(nn.Module):
         dist = Categorical(logits=logits)
         action = dist.sample()
         return int(action.item()), dist.log_prob(action)
+
+
+class ValueNet(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Linear(4, 128),
+            nn.ReLU(),
+            nn.Linear(128, 1),
+        )
+
+    def forward(self, state):
+        return self.net(state)
