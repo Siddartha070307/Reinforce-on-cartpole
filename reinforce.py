@@ -23,8 +23,14 @@ def compute_returns(rewards, gamma):
     return returns
 
 
+def normalize_returns(returns_t):
+    if len(returns_t) > 1:
+        return (returns_t - returns_t.mean()) / (returns_t.std() + 1e-8)
+    return returns_t
+
+
 def train(seed, episodes=1000, gamma=0.99, lr=1e-2, variant="plain"):
-    if variant != "plain":
+    if variant not in ("plain", "normalized"):
         raise ValueError(f"Unknown variant: {variant}")
 
     np.random.seed(seed)
@@ -54,6 +60,8 @@ def train(seed, episodes=1000, gamma=0.99, lr=1e-2, variant="plain"):
 
         returns = compute_returns(rewards, gamma)
         returns_t = torch.tensor(returns, dtype=torch.float32)
+        if variant == "normalized":
+            returns_t = normalize_returns(returns_t)
         # REINFORCE policy gradient loss: -sum(log_prob_t * G_t)
         loss = -(torch.stack(log_probs) * returns_t).sum()
 

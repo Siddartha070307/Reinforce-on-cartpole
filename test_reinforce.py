@@ -3,7 +3,7 @@ import numpy as np
 import torch
 
 from policy import PolicyNet
-from reinforce import compute_returns, train
+from reinforce import compute_returns, normalize_returns, train
 
 
 def test_compute_returns():
@@ -39,9 +39,19 @@ def test_random_policy_baseline():
 
 
 def test_reproducibility():
-    r1 = train(seed=0, episodes=50)
-    r2 = train(seed=0, episodes=50)
-    assert r1 == r2
+    for variant in ("plain", "normalized"):
+        r1 = train(seed=0, episodes=50, variant=variant)
+        r2 = train(seed=0, episodes=50, variant=variant)
+        assert r1 == r2, f"Reproducibility failed for {variant}"
+
+
+def test_normalized_returns():
+    g = torch.tensor([1.0, 2.0, 3.0, 4.0, 5.0])
+    norm_g = normalize_returns(g)
+    assert torch.isclose(norm_g.mean(), torch.tensor(0.0), atol=1e-6)
+    assert torch.isclose(norm_g.std(), torch.tensor(1.0), atol=1e-6)
+    single = torch.tensor([42.0])
+    assert torch.equal(normalize_returns(single), single)
 
 
 if __name__ == "__main__":
@@ -49,4 +59,5 @@ if __name__ == "__main__":
     test_policy_net_shape_and_probs()
     test_random_policy_baseline()
     test_reproducibility()
+    test_normalized_returns()
     print("All tests passed.")
